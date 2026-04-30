@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BookWise — Suggestions Intelligentes 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- BANDEAU TOP 2026 -->
+<div class="top-banner">
+  <div class="top-banner-label">🏆 Top 2026</div>
+  <div class="banner-scroll" id="topBanner"></div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div>
+    <div class="logo">Book<span>Wise</span></div>
+    <div class="tagline">Suggestions littéraires intelligentes</div>
+  </div>
+  <div class="header-right">
+    <input class="search-mini" id="searchInput" type="text" placeholder="Rechercher…" oninput="renderGrid()"/>
+    <button class="btn-suggest" onclick="showSuggestions()">Rechercher</button>
+  </div>
+</header>
+
+<!-- RIBBON INTELLIGENT -->
+<div class="hero-ribbon">
+  <div class="hero-ribbon-title">
+    📚 Recommandations du jour <span id="ribbonLabel">— sélection éditoriale</span>
+    <span class="ribbon-profile-badge" id="ribbonProfileBadge" style="display:none">🧠 Profil actif</span>
+  </div>
+  <div class="ribbon-row" id="ribbonRow"></div>
+</div>
+
+<!-- PANEL SUGGESTIONS PERSONNALISÉES -->
+<div class="suggest-panel" id="suggestPanel">
+  <div class="suggest-panel-title">
+    <span> Rien que pour vous</span>
+    <button class="suggest-close" onclick="hideSuggestions()">✕</button>
+  </div>
+  <div class="suggest-msg" id="suggestMsg"></div>
+  <div class="suggest-breakdown" id="suggestBreakdown"></div>
+
+  <div id="similarSection" style="display:none">
+    <div class="suggest-section-label similar">💚 Dans vos goûts — 60%</div>
+    <div class="suggest-grid" id="suggestSimilar"></div>
+  </div>
+
+  <div id="discoverSection" style="display:none">
+    <div class="suggest-section-label discover">🔭 À découvrir — 40%</div>
+    <div class="suggest-grid" id="suggestDiscover"></div>
+  </div>
+
+  <div class="no-suggest" id="noSuggest" style="display:none">
+    Aimez quelques livres pour recevoir des suggestions personnalisées 
+  </div>
+</div>
+
+<!-- CONTENU PRINCIPAL -->
+<div class="main">
+  <div class="section-head">
+    <h2>📖 Catalogue complet</h2>
+  </div>
+
+  <!-- FILTRES RAPIDES -->
+  <div class="quick-filters">
+    <button class="qf-btn active-filter" onclick="setQuickFilter('all')" id="qf-all">
+      📚 Tous <span class="qf-count" id="qf-all-count">0</span>
+    </button>
+    <button class="qf-btn" onclick="setQuickFilter('liked')" id="qf-liked">
+      💚 Aimés <span class="qf-count" id="qf-liked-count">0</span>
+    </button>
+    <button class="qf-btn" onclick="setQuickFilter('disliked')" id="qf-disliked">
+      👎 Pas pour moi <span class="qf-count" id="qf-disliked-count">0</span>
+    </button>
+    <button class="qf-btn" onclick="setQuickFilter('unrated')" id="qf-unrated">
+      🔖 Non lus <span class="qf-count" id="qf-unrated-count">0</span>
+    </button>
+  </div>
+
+  <!-- ONGLETS GENRES -->
+  <div class="genre-tabs" id="genreTabs"></div>
+
+  <!-- GRILLE DE LIVRES -->
+  <div class="book-grid" id="bookGrid"></div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-stats-row">
+    <div class="footer-stat">
+      <div class="footer-stat-num" id="statBooks">0</div>
+      <div class="footer-stat-label">Livres</div>
+    </div>
+    <div class="footer-stat">
+      <div class="footer-stat-num" id="statGenres">0</div>
+      <div class="footer-stat-label">Genres</div>
+    </div>
+    <div class="footer-stat">
+      <div class="footer-stat-num" id="statLiked">0</div>
+      <div class="footer-stat-label">Aimés</div>
+    </div>
+    <div class="footer-stat">
+      <div class="footer-stat-num" id="statDisliked">0</div>
+      <div class="footer-stat-label">Passés</div>
+    </div>
+    <div class="footer-stat">
+      <div class="footer-stat-num" id="statFavGenre" style="font-size:.75rem">—</div>
+      <div class="footer-stat-label">Genre favori</div>
+    </div>
+    <div class="footer-stat">
+      <div class="footer-stat-num">2026</div>
+      <div class="footer-stat-label">Édition</div>
+    </div>
+  </div>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="footer-logo">Book<span>Wise</span></div>
+      <p style="font-size:.75rem;color:#7a6050;margin-top:8px;line-height:1.6">
+       Des livres qui te correspondent vraiment.
+Tes envies, tes livres, sans effort.
+Lis ce qui te plaît, tout simplement.
+      </p>
+    </div>
+    <div class="footer-col">
+      <h4>Explorer</h4>
+      <ul>
+        <li onclick="filterGenre('Science-fiction')">Science-fiction</li>
+        <li onclick="filterGenre('Fantasy')">Fantasy</li>
+        <li onclick="filterGenre('Classique')">Classiques</li>
+        <li onclick="filterGenre('Philosophie')">Philosophie</li>
+        <li onclick="filterGenre('Histoire')">Histoire</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Genres</h4>
+      <ul>
+        <li onclick="filterGenre('Developpement')">Développement perso</li>
+        <li onclick="filterGenre('Psychologie')">Psychologie</li>
+        <li onclick="filterGenre('Roman')">Romans</li>
+        <li onclick="filterGenre('Policier')">Policier</li>
+        <li onclick="filterGenre('Biographie')">Biographies</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Mes données</h4>
+      <ul>
+        <li onclick="exportPreferences()">📤 Exporter mes préférences</li>
+        <li onclick="resetAll()">🗑️ Réinitialiser tout</li>
+        <li onclick="openChat()">💬 Ouvrir l'assistant</li>
+      </ul>
+      <div class="footer-storage-badge" style="margin-top:10px">💾 Sauvegarde localStorage active</div>
+    </div>
+  </div>
+  <hr class="footer-divider"/>
+  <div class="footer-bottom">
+    <span>© 2026 BookWise — Tous droits réservés</span>
+    <span>Actions sauvegardées : <strong id="footerSaved">0</strong></span>
+  </div>
+</footer>
+
+<!-- MODAL DÉTAIL LIVRE -->
+<div class="modal-backdrop" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <div class="m-genre" id="mGenre"></div>
+    <div class="m-title" id="mTitle"></div>
+    <div class="m-author" id="mAuthor"></div>
+    <div class="m-stars" id="mStars"></div>
+    <div class="m-desc" id="mDesc"></div>
+    <div class="m-tags" id="mTags"></div>
+    <div class="m-actions">
+      <a class="m-btn find" id="mFind" href="#" target="_blank">🔍 Trouver</a>
+      <button class="m-btn like" id="mLike" onclick="modalLike()">👍 J'aime</button>
+      <button class="m-btn dislike" id="mDislike" onclick="modalDislike()">👎 Pas pour moi</button>
+    </div>
+    <div class="m-history" id="mHistory"></div>
+  </div>
+</div>
+
+<!-- CHAT ASSISTANT -->
+<div class="chat-panel collapsed" id="chatPanel">
+  <div class="chat-head" onclick="toggleChat()">
+    <div class="chat-head-info">
+      <h3>🤖 Assistant BookWise</h3>
+      <p>Posez vos questions littéraires</p>
+    </div>
+    <div class="chat-head-right">
+      <button class="chat-clear" onclick="event.stopPropagation();clearChat()">🗑 Effacer</button>
+      <span class="chat-toggle" id="chatToggle">▲</span>
+    </div>
+  </div>
+  <div class="chat-chips">
+    <span class="chat-chip" onclick="sendChip('Que me recommandes-tu ?')">💡 Recommandation</span>
+    <span class="chat-chip" onclick="sendChip('Quels sont les livres les mieux notés ?')">⭐ Top notes</span>
+    <span class="chat-chip" onclick="sendChip('Mon genre favori ?')">🎯 Mon profil</span>
+    <span class="chat-chip" onclick="sendChip('Montre-moi mes livres aimés')">💚 Mes aimés</span>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-row">
+    <input id="chatInput" type="text" placeholder="Posez une question…" onkeydown="if(event.key==='Enter') sendChat()"/>
+    <button class="chat-send" onclick="sendChat()">→</button>
+  </div>
+</div>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>
